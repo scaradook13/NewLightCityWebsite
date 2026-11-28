@@ -20,9 +20,26 @@ function safeEqual(a: string, b: string): boolean {
   return timingSafeEqual(bufA, bufB)
 }
 
-export function createUserSession(event: H3Event, user: AuthUser): void {
+function resolveSessionSecret(event: H3Event): string {
   const config = useRuntimeConfig(event)
-  const secret = String(config.sessionSecret || 'nlc-fallback-secret')
+  return String(
+    process.env.NUXT_SESSION_SECRET ||
+      process.env.SESSION_SECRET ||
+      config.sessionSecret ||
+      'newlightcity-local-session-secret-change-me',
+  )
+}
+
+function shouldUseSecureCookie(event: H3Event): boolean {
+  const override = process.env.COOKIE_SECURE?.trim().toLowerCase()
+  if (override === 'true') return true
+  if (override === 'false') return false
+  if (process.env.NODE_ENV !== 'production') return false
+  return getRequestProtocol(event, { xForwardedProto: true }) === 'https'
+}
+
+export function createUserSession(event: H3Event, user: AuthUser): void {
+  const secret = resolveSessionSecret(event)
   const issuedAt = Date.now().toString()
   const payload = `u:${user.id}:${user.role}:${issuedAt}`
   const token = signPayload(payload, secret)
@@ -30,7 +47,7 @@ export function createUserSession(event: H3Event, user: AuthUser): void {
   setCookie(event, COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: shouldUseSecureCookie(event),
     path: '/',
     maxAge: SESSION_MAX_AGE,
   })
@@ -60,7 +77,7 @@ export async function getAuthUser(event: H3Event): Promise<AuthUser | null> {
 
   const payload = cookie.slice(0, lastDot)
   const config = useRuntimeConfig(event)
-  const secret = String(config.sessionSecret || 'nlc-fallback-secret')
+  const secret = resolveSessionSecret(event)
   const expected = signPayload(payload, secret)
 
   if (!safeEqual(cookie, expected)) {

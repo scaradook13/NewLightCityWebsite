@@ -1,5 +1,7 @@
 import tailwindcss from '@tailwindcss/vite'
 
+const siteUrl = (process.env.NUXT_PUBLIC_SITE_URL || '').replace(/\/+$/, '')
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },
@@ -16,9 +18,12 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
-    databaseUrl: process.env.DATABASE_URL || 'mysql://root:@127.0.0.1:3306/newlightcity',
-    adminPassword: process.env.ADMIN_PASSWORD || 'nlc-admin-2026',
-    sessionSecret: process.env.SESSION_SECRET || 'newlightcity-local-session-secret-change-me',
+    databaseUrl: process.env.NUXT_DATABASE_URL || process.env.DATABASE_URL || '',
+    sessionSecret: process.env.NUXT_SESSION_SECRET || process.env.SESSION_SECRET || '',
+    uploadsDir: process.env.NUXT_UPLOADS_DIR || process.env.UPLOADS_DIR || '',
+    public: {
+      siteUrl,
+    },
   },
 
   app: {
@@ -47,7 +52,10 @@ export default defineNuxtConfig({
           content: 'A church where people encounter Jesus, find family, discover purpose, and become disciple-makers in Bustos, Bulacan.',
         },
         { property: 'og:type', content: 'website' },
-        { property: 'og:image', content: '/images/hero-bg.jpg' },
+        {
+          property: 'og:image',
+          content: siteUrl ? `${siteUrl}/images/hero-bg.jpg` : '/images/hero-bg.jpg',
+        },
       ],
       link: [
         { rel: 'icon', href: '/favicon.ico', sizes: 'any' },

@@ -2,17 +2,22 @@
   "name": "new-light-city-church",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
+    "start": "node .output/server/index.mjs",
     "postinstall": "nuxt prepare",
     "typecheck": "nuxt typecheck",
     "assets:download": "node scripts/download-assets.mjs",
     "db:init": "tsx server/db/init.ts",
     "db:push": "drizzle-kit push",
     "db:seed": "tsx server/db/seed.ts",
+    "db:deploy": "drizzle-kit push --force && tsx server/db/seed.ts",
     "db:setup": "tsx server/db/init.ts && drizzle-kit push --force && tsx server/db/seed.ts",
     "db:studio": "drizzle-kit studio"
   },

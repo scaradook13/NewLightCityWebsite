@@ -7,8 +7,9 @@ let dbInstance: MySql2Database<typeof schema> | null = null
 
 export function resolveDatabaseUrl(explicitUrl?: string): string {
   return (
-    explicitUrl ||
+    process.env.NUXT_DATABASE_URL ||
     process.env.DATABASE_URL ||
+    explicitUrl ||
     'mysql://root:@127.0.0.1:3306/newlightcity'
   )
 }
@@ -21,7 +22,7 @@ export function getDb(explicitUrl?: string): MySql2Database<typeof schema> {
       waitForConnections: true,
       connectionLimit: 10,
       queueLimit: 0,
-      connectTimeout: 5000,
+      connectTimeout: 10000,
     })
     dbInstance = drizzle(pool, { schema, mode: 'default' })
   }

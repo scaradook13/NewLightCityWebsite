@@ -14,6 +14,10 @@ node_modules
 .env.*
 !.env.example
 
+# User-uploaded media (persisted on server outside git)
+storage/uploads/
+public/uploads/
+
 # Logs & OS
 *.log
 .DS_Store

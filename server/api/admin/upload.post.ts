@@ -1,13 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { requireRoles } from '../../utils/auth'
-
-const ALLOWED_MIME: Record<string, string> = {
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
-  'image/webp': 'webp',
-  'image/avif': 'avif',
-}
+import { ALLOWED_UPLOAD_MIMES, resolveUploadsDir } from '../../utils/uploads'
 
 const MAX_BYTES = 5 * 1024 * 1024 // 5 MB
 
@@ -22,7 +16,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const mime = (filePart.type || '').toLowerCase()
-  const ext = ALLOWED_MIME[mime]
+  const ext = ALLOWED_UPLOAD_MIMES[mime]
   if (!ext) {
     throw createError({
       statusCode: 400,
@@ -45,7 +39,8 @@ export default defineEventHandler(async (event) => {
     .slice(0, 40) || 'image'
 
   const fileName = `${Date.now()}-${baseRaw}.${ext}`
-  const uploadsDir = resolve(process.cwd(), 'public', 'uploads')
+  const config = useRuntimeConfig(event)
+  const uploadsDir = resolveUploadsDir(config.uploadsDir)
   await mkdir(uploadsDir, { recursive: true })
   await writeFile(resolve(uploadsDir, fileName), filePart.data)
 
